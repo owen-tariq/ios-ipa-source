@@ -92,8 +92,37 @@ jobs:
           cp /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf app/fonts/NotoColorEmoji.ttf
           cp /usr/share/doc/fonts-noto-color-emoji/copyright app/fonts/NotoColorEmoji-LICENSE.txt
           printf '%s\n' 'This experimental build uses Noto Color Emoji instead of the upstream non-redistributable generated Apple emoji font.' > app/NOTICE-Emoji.txt
+          # Use the identical official zlib release archive (same size and SHA-256),
+          # since zlib.net retired the old version from its current download URL.
+          # Also enforce the actual web-deps -> text-deps dependency order.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("core/web-deps.json")
+          pins = json.loads(p.read_text())
+          assert pins["zlib"]["sha256"] == "d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3"
+          assert pins["zlib"]["size"] == 1320064
+          pins["zlib"]["url"] = "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.xz"
+          p.write_text(json.dumps(pins, indent=2) + "\n")
+          p = Path("meow.toml")
+          s = p.read_text()
+          old = '[step.text-deps]\nrun = [["bash", "scripts/build_text_deps.sh", "ios"]]\nneeds = ["core-deps"]'
+          assert s.count(old) == 1
+          s = s.replace(old, old.replace('needs = ["core-deps"]', 'needs = ["core-deps", "web-deps"]'))
+          p.write_text(s)
+          # Log exact archive names before requests, so any future 404 is actionable.
+          p = Path("scripts/fetch_web_deps.py")
+          s = p.read_text()
+          old = '        archive = cache / item["archive"]'
+          assert s.count(old) == 1
+          s = s.replace(old, '        print(f"yozora: fetching/checking {name}: {item[\'url\']}", flush=True)\n' + old)
+          p.write_text(s)
+          PY
           meow doctor
           meow plan ipa-arm64
+      - name: Preflight all pinned web dependency downloads
+        working-directory: upstream
+        run: python3 -B -u scripts/fetch_web_deps.py
       - name: Compile full ARM64 WebKit and app
         working-directory: upstream
         run: |
