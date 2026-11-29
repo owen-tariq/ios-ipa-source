@@ -1,0 +1,44 @@
+name: Verify Reynard-inspired Yozora source JIT experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/yozora-source-jit-verify.yml'
+      - 'yozora-fixes/source-jit/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned Yozora source
+        run: |
+          git clone --depth 1 --branch v2.0.2-stable https://github.com/sqmrak/yozora.git upstream
+          cd upstream
+          python3 -B scripts/fetch_core.py
+          python3 -B scripts/fetch_darwin_sources.py
+          python3 -B scripts/fetch_network_sources.py
+      - name: Apply and verify source changes
+        run: |
+          python3 -B yozora-fixes/source-jit/prepare_reynard_jit.py upstream upstream/build/sources/webkitgtk-2.54.3
+          cd upstream
+          git diff --check
+          git diff --stat
+      - name: Preserve verified source patch and integration
+        uses: actions/upload-artifact@v4
+        with:
+          name: yozora-ios15-jit-source-experiment
+          path: |
+            upstream/core/patches/webkit-yozora-jit-ios15-diagnostic.patch
+            upstream/core/patches/sources.json
+            upstream/scripts/build_webcore_ios.sh
+          if-no-files-found: error
