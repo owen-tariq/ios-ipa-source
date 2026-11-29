@@ -1,0 +1,146 @@
+name: Rebuild Yozora ARM64 with Reynard-inspired JIT experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/yozora-reynard-rebuild.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yozora-reynard-rebuild
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      MEOW_TOOLS: ${{ github.workspace }}/meow-tools
+      YOZORA_CORE_JOBS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install host build dependencies
+        run: |
+          set -euxo pipefail
+          df -h
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config ruby ruby-dev perl libsqlite3-dev libicu-dev git curl xz-utils unzip zip autoconf automake libtool bison flex gperf fonts-noto-color-emoji
+          # Yozora's documented WebKit/libc++ toolchain uses host Clang 23.
+          if ! command -v clang-23; then
+            curl --fail --silent --show-error --location https://apt.llvm.org/llvm.sh -o /tmp/llvm-install.sh
+            sudo bash /tmp/llvm-install.sh 23
+          fi
+          sudo apt-get install -y llvm-23
+          clang-23 --version
+          echo "YOZORA_CORE_CC=$(command -v clang-23)" >> "$GITHUB_ENV"
+          echo "YOZORA_CORE_CXX=$(command -v clang++-23)" >> "$GITHUB_ENV"
+          echo "YOZORA_CORE_AR=$(command -v llvm-ar-23)" >> "$GITHUB_ENV"
+          echo "YOZORA_CORE_RANLIB=$(command -v llvm-ranlib-23)" >> "$GITHUB_ENV"
+      - name: Install pinned meow and iOS SDKs
+        run: |
+          set -euxo pipefail
+          git clone https://github.com/sqmrak/meow.git "$RUNNER_TEMP/meow"
+          git -C "$RUNNER_TEMP/meow" checkout ecc0bb92222395188d70a8caf2e6f75f80ba0fda
+          cargo build --release --manifest-path "$RUNNER_TEMP/meow/Cargo.toml"
+          echo "$RUNNER_TEMP/meow/target/release" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/meow/target/release/meow" setup toolchain sdks
+          TC="$MEOW_TOOLS/theos/toolchain/linux/iphone/bin"
+          V7="$MEOW_TOOLS/sdks-armv7/iPhoneOS6.1.sdk"
+          if [ ! -f "$V7/usr/include/mach/mach.h" ]; then V7="$MEOW_TOOLS/theos/sdks/iPhoneOS6.1.sdk"; fi
+          V64="$MEOW_TOOLS/theos/sdks/iPhoneOS16.5.sdk"
+          test -x "$TC/ld"
+          test -x "$TC/ldid"
+          test -f "$V7/usr/include/mach/mach.h"
+          test -f "$V64/usr/include/mach/mach.h"
+          echo "YOZORA_TC=$TC" >> "$GITHUB_ENV"
+          echo "MEOW_TC=$TC" >> "$GITHUB_ENV"
+          echo "YOZORA_SDK_V7=$V7" >> "$GITHUB_ENV"
+          echo "YOZORA_SDK_V64=$V64" >> "$GITHUB_ENV"
+          echo "MEOW_SDK_ARMV7=$V7" >> "$GITHUB_ENV"
+          echo "MEOW_SDK_ARM64=$V64" >> "$GITHUB_ENV"
+      - name: Fetch and patch verified upstream WebKit sources
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 --branch v2.0.2-stable https://github.com/sqmrak/yozora.git upstream
+          cd upstream
+          python3 -B scripts/fetch_core.py
+          python3 -B scripts/fetch_darwin_sources.py
+          python3 -B scripts/fetch_network_sources.py
+          cd ..
+          python3 -B yozora-fixes/source-jit/prepare_reynard_jit.py upstream upstream/build/sources/webkitgtk-2.54.3
+          cd upstream
+          git diff --check
+          # Use the same safe entitlement set as the tested TrollStore launch variant.
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          Path("tools/yozora-jit.entitlements").write_bytes(plistlib.dumps({
+              "get-task-allow": True, "com.apple.developer.web-browser": True
+          }))
+          PY
+          # Upstream specifically forbids redistribution of its generated Apple
+          # emoji asset. Use the distro's freely redistributable Noto emoji font.
+          # Do not copy the original generated Apple font from a release IPA.
+          test ! -f app/fonts/AppleColorEmoji.ttf
+          cp /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf app/fonts/NotoColorEmoji.ttf
+          cp /usr/share/doc/fonts-noto-color-emoji/copyright app/fonts/NotoColorEmoji-LICENSE.txt
+          printf '%s\n' 'This experimental build uses Noto Color Emoji instead of the upstream non-redistributable generated Apple emoji font.' > app/NOTICE-Emoji.txt
+          meow doctor
+          meow plan ipa-arm64
+      - name: Compile full ARM64 WebKit and app
+        working-directory: upstream
+        run: |
+          set -euxo pipefail
+          meow build ipa-arm64 -j 4
+          test -s build/ipa/Yozora-arm64.ipa
+      - name: Verify and stage experimental IPA
+        run: |
+          set -euxo pipefail
+          mkdir -p release
+          cp upstream/build/ipa/Yozora-arm64.ipa release/Yozora-v2.0.2-arm64-Reynard-JIT-Experiment.ipa
+          python3 - <<'PY'
+          import plistlib, zipfile
+          from pathlib import Path
+          path = Path("release/Yozora-v2.0.2-arm64-Reynard-JIT-Experiment.ipa")
+          with zipfile.ZipFile(path) as z:
+              assert z.testzip() is None
+              app = "Payload/Yozora.app/"
+              info = plistlib.loads(z.read(app+"Info.plist"))
+              assert app+info["CFBundleExecutable"] in z.namelist()
+              assert not any(n.endswith("/AppleColorEmoji.ttf") for n in z.namelist())
+              print(info["CFBundleIdentifier"], info["CFBundleShortVersionString"])
+              Path("release/Yozora").write_bytes(z.read(app+info["CFBundleExecutable"]))
+          PY
+          "$YOZORA_TC/ldid" -e release/Yozora > release/entitlements.plist
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          e = plistlib.loads(Path("release/entitlements.plist").read_bytes())
+          assert e.get("get-task-allow") is True
+          assert not e.get("dynamic-codesigning")
+          PY
+          rm release/Yozora
+          sha256sum release/*.ipa
+          # Preserve exact build-source inputs, including the generated patch and
+          # original GPL notices, for the experimental distributed executable.
+          git -C upstream rev-parse HEAD > release/upstream-commit.txt
+          tar -C upstream --exclude=.git --exclude=build -czf release/Yozora-Reynard-JIT-source.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yozora-reynard-jit-arm64
+          path: release/
+          if-no-files-found: error
+      - name: Publish experimental release only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          tag=yozora-v2.0.2-reynard-jit-experiment
+          gh release create "$tag" release/*.ipa release/*.tar.gz release/upstream-commit.txt release/entitlements.plist --repo "$GITHUB_REPOSITORY" --prerelease --title "Yozora v2.0.2 ARM64 — Reynard-inspired JIT experiment" --notes "Full source rebuild with experimental JSC writer and executable-memory changes. Not device-tested. Intended for iOS 15.3.1 TrollStore JIT diagnosis only. Does not overwrite stable releases. Uses Noto Color Emoji in place of the restricted generated Apple emoji asset. Source archive and entitlements included. Built with meow by sqmrak, https://github.com/sqmrak/meow. Back up your working install; keep internal JIT off for daily browsing until tested."
