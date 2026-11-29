@@ -15,7 +15,7 @@ static id Read(id obj, NSString *name, Class expected) {
     return [value isKindOfClass:expected] ? value : nil;
 }
 
-static void Style(id controller) {
+static void BFApplyChromeStyle(id controller) {
     UIStackView *stack = Read(controller, @"toolbarContentView", UIStackView.class);
     UITextField *field = Read(controller, @"urlField", UITextField.class);
     UIStackView *outer = Read(controller, @"toolbarBackgroundView", UIStackView.class);
@@ -54,7 +54,7 @@ static void Style(id controller) {
 
 static void InstallLayout(id controller) {
     if (objc_getAssociatedObject(controller, &installedKey)) {
-        Style(controller);
+        BFApplyChromeStyle(controller);
         return;
     }
     UIStackView *stack = Read(controller, @"toolbarContentView", UIStackView.class);
@@ -110,7 +110,7 @@ static void InstallLayout(id controller) {
     [row.heightAnchor constraintEqualToConstant:44].active = YES;
     objc_setAssociatedObject(controller, &tabKey, tabs, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     objc_setAssociatedObject(controller, &installedKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    Style(controller);
+    BFApplyChromeStyle(controller);
 }
 
 static void DidLoad(id self, SEL cmd) {
@@ -119,11 +119,11 @@ static void DidLoad(id self, SEL cmd) {
 }
 static void UpdateBackground(id self, SEL cmd) {
     ((void (*)(id, SEL))originalBackground)(self, cmd);
-    if (objc_getAssociatedObject(self, &installedKey)) Style(self);
+    if (objc_getAssociatedObject(self, &installedKey)) BFApplyChromeStyle(self);
 }
 static void DarkMode(id self, SEL cmd) {
     ((void (*)(id, SEL))originalDarkMode)(self, cmd);
-    if (objc_getAssociatedObject(self, &installedKey)) Style(self);
+    if (objc_getAssociatedObject(self, &installedKey)) BFApplyChromeStyle(self);
 }
 
 static BOOL Hook(Class cls, SEL sel, IMP replacement, IMP *previous) {
