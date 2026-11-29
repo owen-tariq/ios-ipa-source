@@ -1,0 +1,66 @@
+name: Build Blinker Modern UI add-on
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/blinker-modern.yml'
+      - 'blinker-modern/**'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify supported upstream interface
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 'https://raw.githubusercontent.com/Nodesclock/Blinker-Fluid/0a98d1a3263bf20f91d76666f041a4af428cb28e/src/content/shell/browser/shell_platform_delegate_ios.mm' -o upstream.mm
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path("upstream.mm").read_text()
+          for marker in ("@implementation ContentShellWindowDelegate", "- (void)showTabSwitcher {",
+                         "- (void)darkModeDidChange {", "- (void)updateBackground {",
+                         "UIStackView* toolbarContentView;", "UITextField* urlField;",
+                         "constraintEqualToAnchor:_backButton.heightAnchor"):
+              assert marker in s, marker
+          print("Verified native toolbar controller and actions against Blinker Fluid v0.3.2")
+          PY
+      - name: Compile arm64 UI add-on
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=14.0 \
+            -isysroot "$SDK" -fobjc-arc -dynamiclib -framework UIKit -framework Foundation -framework QuartzCore \
+            -Wl,-install_name,/var/jb/Library/MobileSubstrate/DynamicLibraries/BlinkerModern.dylib \
+            -o package/BlinkerModern.dylib blinker-modern/BlinkerModern.m
+          curl -fLsS --retry 3 -o ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          chmod +x ldid
+          ./ldid -S package/BlinkerModern.dylib
+          file package/BlinkerModern.dylib
+          otool -L package/BlinkerModern.dylib
+      - name: Package rootless tweak
+        run: |
+          set -euo pipefail
+          python3 blinker-modern/package_deb.py
+          ar -t BlinkerModern_0.1.0_iphoneos-arm64.deb
+          shasum -a 256 BlinkerModern_0.1.0_iphoneos-arm64.deb
+      - name: Publish add-on only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=blinker-modern-v0.1.0
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" BlinkerModern_0.1.0_iphoneos-arm64.deb --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" BlinkerModern_0.1.0_iphoneos-arm64.deb --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title "Blinker Modern v0.1.0 — Safari-inspired UI" \
+              --notes "Experimental rootless native UI add-on for Blinker Fluid v0.3.2 on iOS 14+. Install existing official Blinker Fluid JIT first; use Sileo/Filza for the DEB while jailbroken with Dopamine/ElleKit. Adds two-row rounded address bar and dedicated tabs button, semantic light/dark colors. Existing Chromium, JIT, app binary, entitlements and browsing data are not replaced. May require enabling tweak injection for Blinker Fluid in Choicy. Uninstall the add-on to restore stock UI. Device testing not performed. Source: https://github.com/owen-tariq/ios-ipa-source/tree/main/blinker-modern. No upstream app artwork or executable redistributed."
+          fi
