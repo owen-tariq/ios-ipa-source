@@ -1,0 +1,44 @@
+name: Element X for iOS 15
+on:
+  push:
+    branches: ['build/element-x-ios15']
+    paths: ['.github/workflows/element-x-ios15.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Fetch last upstream iOS 15 revision
+        run: |
+          git init app
+          cd app
+          git fetch --depth=2 https://github.com/element-hq/element-x-ios.git 0e90bff34cd1ad2113db7f71523b35430b7fc8bf
+          git checkout --detach 'FETCH_HEAD^1'
+          git rev-parse HEAD
+      - name: Compile for iPhone
+        working-directory: app
+        run: |
+          xcodebuild -version
+          xcodebuild -project ElementX.xcodeproj -scheme ElementX -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Derived" -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO ENABLE_USER_SCRIPT_SANDBOXING=NO build
+      - name: Check minimum OS and package
+        run: |
+          mkdir Payload
+          ditto "$RUNNER_TEMP/Derived/Build/Products/Release-iphoneos/ElementX.app" Payload/ElementX.app
+          python3 - <<'PY'
+          import pathlib, plistlib
+          app = pathlib.Path("Payload/ElementX.app")
+          for bundle in [app, *app.rglob("*.framework"), *app.rglob("*.appex")]:
+              info = plistlib.loads((bundle / "Info.plist").read_bytes())
+              minimum = info.get("MinimumOSVersion")
+              if minimum:
+                  version = tuple(map(int, minimum.split(".")))
+                  assert (version + (0,0))[:3] <= (15,3,0), (bundle, minimum)
+          PY
+          lipo -verify_arch arm64 Payload/ElementX.app/ElementX
+          ditto -c -k --keepParent Payload ElementX-1.0.4-iOS15.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElementX-1.0.4-iOS15
+          path: ElementX-1.0.4-iOS15.ipa
