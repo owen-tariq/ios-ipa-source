@@ -42,9 +42,15 @@ jobs:
           context.write_text("#include <sys/ucontext.h>\n#include <sys/_types/_ucontext64.h>\n" + context.read_text())
           protocol = Path("ElementX/Sources/Services/Background/ApplicationProtocol.swift")
           protocol.write_text(protocol.read_text().replace("expirationHandler handler: (() -> Void)?", "expirationHandler handler: (@MainActor @Sendable () -> Void)?"))
+          storage = Path("ElementX/Sources/Services/UserSessionStore/FileManager.swift")
+          lookup = "containerURL(forSecurityApplicationGroupIdentifier: ElementInfoPlist.appGroupIdentifier)"
+          assert storage.read_text().count(lookup) == 1
+          storage.write_text(storage.read_text().replace(lookup, lookup + "\n            ?? URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)"))
+          session = Path("ElementX/Sources/Services/UserSessionStore/UserSessionStore.swift")
+          session.write_text(session.read_text().replace("at: url, withIntermediateDirectories: false", "at: url, withIntermediateDirectories: true"))
           PY
           xcodebuild -version
-          xcodebuild -project ElementX.xcodeproj -scheme ElementX -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Derived" -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO ENABLE_USER_SCRIPT_SANDBOXING=NO build
+          xcodebuild -project ElementX.xcodeproj -scheme ElementX -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Derived" -onlyUsePackageVersionsFromResolvedFile CURRENT_PROJECT_VERSION=2 CODE_SIGNING_ALLOWED=NO ENABLE_USER_SCRIPT_SANDBOXING=NO build
       - name: Check minimum OS and package
         run: |
           mkdir Payload
@@ -60,8 +66,8 @@ jobs:
                   assert (version + (0,0))[:3] <= (15,3,0), (bundle, minimum)
           PY
           lipo Payload/ElementX.app/ElementX -verify_arch arm64
-          ditto -c -k --keepParent Payload ElementX-1.0.4-iOS15.ipa
+          ditto -c -k --keepParent Payload ElementX-1.0.4-iOS15-r2.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: ElementX-1.0.4-iOS15
-          path: ElementX-1.0.4-iOS15.ipa
+          name: ElementX-1.0.4-iOS15-r2
+          path: ElementX-1.0.4-iOS15-r2.ipa
