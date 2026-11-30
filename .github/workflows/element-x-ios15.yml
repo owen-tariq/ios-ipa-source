@@ -30,6 +30,13 @@ jobs:
           assert before in source
           p.chmod(0o644)
           p.write_text(source.replace(before, "if let placeholder = context.placeholder {").replace("                        view\n", "                        placeholder(binder.progress)\n", 1))
+          sentry = p.parents[4] / "sentry-cocoa/Sources"
+          header = sentry / "Sentry/include/SentryThreadMetadataCache.hpp"
+          header.chmod(0o644)
+          header.write_text(header.read_text().replace("vector<const ThreadHandleMetadataPair>", "vector<ThreadHandleMetadataPair>").replace("vector<const QueueMetadata>", "vector<QueueMetadata>"))
+          monitor = sentry / "SentryCrash/Recording/Monitors/SentryCrashMonitor_CPPException.cpp"
+          monitor.chmod(0o644)
+          monitor.write_text("#include <exception>\n" + monitor.read_text())
           PY
           xcodebuild -version
           xcodebuild -project ElementX.xcodeproj -scheme ElementX -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Derived" -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO ENABLE_USER_SCRIPT_SANDBOXING=NO build
