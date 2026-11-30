@@ -20,6 +20,17 @@ jobs:
       - name: Compile for iPhone
         working-directory: app
         run: |
+          xcodebuild -resolvePackageDependencies -project ElementX.xcodeproj -scheme ElementX -derivedDataPath "$RUNNER_TEMP/Derived" -onlyUsePackageVersionsFromResolvedFile
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path(os.environ["RUNNER_TEMP"]) / "Derived/SourcePackages/checkouts/Kingfisher/Sources/SwiftUI/KFImageRenderer.swift"
+          source = p.read_text()
+          before = "if let placeholder = context.placeholder, let view = placeholder(binder.progress) {"
+          assert before in source
+          p.chmod(0o644)
+          p.write_text(source.replace(before, "if let placeholder = context.placeholder {").replace("                        view\n", "                        placeholder(binder.progress)\n", 1))
+          PY
           xcodebuild -version
           xcodebuild -project ElementX.xcodeproj -scheme ElementX -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Derived" -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO ENABLE_USER_SCRIPT_SANDBOXING=NO build
       - name: Check minimum OS and package
