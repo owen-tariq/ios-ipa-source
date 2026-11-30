@@ -30,7 +30,7 @@ jobs:
           assert before in source
           p.chmod(0o644)
           p.write_text(source.replace(before, "if let placeholder = context.placeholder {").replace("                        view\n", "                        placeholder(binder.progress)\n", 1))
-          sentry = p.parents[4] / "sentry-cocoa/Sources"
+          sentry = p.parents[3] / "sentry-cocoa/Sources"
           header = sentry / "Sentry/include/SentryThreadMetadataCache.hpp"
           header.chmod(0o644)
           header.write_text(header.read_text().replace("vector<const ThreadHandleMetadataPair>", "vector<ThreadHandleMetadataPair>").replace("vector<const QueueMetadata>", "vector<QueueMetadata>"))
