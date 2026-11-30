@@ -59,7 +59,7 @@ jobs:
                   version = tuple(map(int, minimum.split(".")))
                   assert (version + (0,0))[:3] <= (15,3,0), (bundle, minimum)
           PY
-          lipo -verify_arch arm64 Payload/ElementX.app/ElementX
+          lipo Payload/ElementX.app/ElementX -verify_arch arm64
           ditto -c -k --keepParent Payload ElementX-1.0.4-iOS15.ipa
       - uses: actions/upload-artifact@v4
         with:
