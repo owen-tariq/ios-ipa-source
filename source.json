@@ -11,8 +11,15 @@
       "subtitle": "Watch your library, anywhere",
       "localizedDescription": "Nuvio Mobile for iOS and iPadOS",
       "iconURL": "https://raw.githubusercontent.com/luqmanfadlli/NuvioMobile-iOS/cmp-rewrite/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
-      "version": "1.1.0-beta.6-Full",
+      "version": "1.1.0-beta.7-Full",
       "versions": [
+        {
+          "version": "1.1.0-beta.7-Full",
+          "date": "2026-12-11T02:27:48Z",
+          "size": 98027691,
+          "downloadURL": "https://github.com/luqmanfadlli/NuvioMobile-Enhanced/releases/download/1.1.0-beta.7/nuvio-1.1.0-beta.7-enhanced-release.ipa",
+          "localizedDescription": "## 1.1.0-beta.7 release notes\r\n\r\n### Nuvio Enhanced\r\n\r\n- a39fbe9a0 fix(player-ios): keep every Metal layer change off mpv's video thread @luqmanfadlli  \r\n- e2a371ca4 fix(cloud): list each WebDAV video once @luqmanfadlli  \r\n- bf0cf9882 feat(library): list WebDAV servers in the Cloud library @luqmanfadlli  \r\n- 15d77bc7d feat(WebDAV): add WebDAV servers under Integration settings @luqmanfadlli  \r\n- 46b6f579a fix(settings): give the Usenet integration row an icon @luqmanfadlli  \r\n- 9f9be92cf fix(profile-insight): show real titles and working posters for watched items @luqmanfadlli  \r\n- a63fb3260 refactor(player): drop the night mode toolbar toggle in favour of the audio panel levels @luqmanfadlli  \r\n- ad3d1ac7b fix(player): keep watch progress when a stream ends far before its duration @luqmanfadlli  \r\n- ef921408c feat(downloads): show release details when picking batch download sources @luqmanfadlli  \r\n- bd4c53007 feat(streams): mark the last used source in stream results @luqmanfadlli  \r\n- 809501a22 feat(streams): remember the last played link even when Reuse Last Link is off @luqmanfadlli  \r\n- 9da522187 fix(downloads-ios): fit the expanded Dynamic Island download activity @luqmanfadlli  \r\n\r\n### Upstream (NuvioMedia/NuvioMobile)\r\n\r\n- b727960da raise ios release timeout @tapframe  \r\n- [i18n(vi): update strings.xml and strings_usenet.xml (#2970)](https://github.com/NuvioMedia/NuvioMobile/pull/2970) @blueocean2308  \r\n- [i18n: add French strings for library badge and Usenet license (#2959)](https://github.com/NuvioMedia/NuvioMobile/pull/2959) @SK-Gits  \r\n- [Update Hungarian translation (library badge, iOS Usenet license) (#2958)](https://github.com/NuvioMedia/NuvioMobile/pull/2958) @emgeje  \r\n- [i18n(zh): Update Traditional Chinese Transcription (#2957)](https://github.com/NuvioMedia/NuvioMobile/pull/2957) @raymondlo88  \r\n- [fix(downloads): download media server streams from the server's original file (#2944)](https://github.com/NuvioMedia/NuvioMobile/pull/2944) @skoruppa  "
+        },
         {
           "version": "1.1.0-beta.6-Full",
           "date": "2026-12-09T08:17:29Z",
@@ -215,13 +222,6 @@
           "size": 68152456,
           "downloadURL": "https://github.com/luqmanfadlli/NuvioMobile-Enhanced/releases/download/0.5.2-beta/Nuvio-0.5.2-Enhanced.ipa",
           "localizedDescription": "- fix(catalog): handle Simkl source in More Like This \"View all\" @luqmanfadlli\r\n- fix(streams): use multiplatform synchronization @tapframe\r\n- fix(exo): update buffer defaults @tapframe\r\n- update engine libs @tapframe\r\n- fix(ios): hide home indicator during playback @tapframe\r\n- feat(profile): show Taste DNA genres as a donut chart @luqmanfadlli\r\n- feat(profile): derive Taste DNA genres from watched titles @luqmanfadlli\r\n- fix(profile): measure movie/series leaning by distinct titles @luqmanfadlli\r\n- feat(auth): enable password manager autofill for sign-in/sign-up @luqmanfadlli\r\n- fix(settings): set navigation bar style/position locally @luqmanfadlli\r\n- update latest Vietnamese strings @blueocean2308\r\n- Delay next-episode card until post-credits scene ends @skoruppa\r\n- scope library poster overlay to LIBRARY screen toggle and react to changes @skoruppa\r\n- Use dedicated ImageLoader for stream badges to prevent cache revalidation @skoruppa\r\n- feat(profile): rework the Profile Insight hero, watch time and taste @luqmanfadlli\r\n- feat(library): denser poster grid per device and orientation @luqmanfadlli\r\n- feat: add landscape banner to Simkl More Like This items @skoruppa\r\n- added the percent value to the swipe up gesture bars @AdityasahuX07\r\n- feat(player): skip watched titles in movie recommendations @luqmanfadlli\r\n- fix(profile): let the insight collection grid fill the sheet @luqmanfadlli\r\n- fix(settings): show the tablet bars in the nav bar preview on iPad @luqmanfadlli\r\n- feat: add Simkl as third More Like This source @skoruppa\r\n- add per-screen toggles for custom poster URL overlay @skoruppa\r\n- fix(player): key player lifecycle by episode and source @tapframe"
-        },
-        {
-          "version": "0.5.1-beta-Enhanced",
-          "date": "2026-09-23T13:18:13Z",
-          "size": 68031189,
-          "downloadURL": "https://github.com/luqmanfadlli/NuvioMobile-Enhanced/releases/download/0.5.1-beta/Nuvio-0.5.1-Enhanced.ipa",
-          "localizedDescription": "- fix: MDBList login @luqmanfadlli \r\n- fix(player): time the movie recommendations to the last two minutes @luqmanfadlli\r\n- fix(navigation): keep the tab bar on Settings sub-pages @luqmanfadlli\r\n- feat(navigation): inline labels on the tablet floating pill @luqmanfadlli\r\n- fix(ios): fix Live TV visibility and legacy tab bar on iOS 26+ @luqmanfadlli\r\n- fix(mdblist): correct library sorting @tapframe\r\n- feat(settings): let the floating nav bar sit at the top @luqmanfadlli\r\n- fix(navigation): skip the pill slide on iPad after a drag @luqmanfadlli\r\n- fix(mdblist): batch and reuse rating requests @tapframe\r\n- update latest Vietnamese strings @blueocean2308\r\n- Fix collections race condition @skoruppa\r\n- fix(details) adapt to the new aiom season poster method @chrisk325\r\n- Landscape posters in library @skoruppa\r\n- feat: traducir strings pendientes al castellano @IberianSoldierPC\r\n- Fix custom posters missing in tmdb/trakt collections @skoruppa"
         }
       ]
     },
