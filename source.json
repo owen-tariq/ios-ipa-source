@@ -11,8 +11,15 @@
       "subtitle": "Watch your library, anywhere",
       "localizedDescription": "Nuvio Mobile for iOS and iPadOS",
       "iconURL": "https://raw.githubusercontent.com/luqmanfadlli/NuvioMobile-iOS/cmp-rewrite/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
-      "version": "1.1.0-beta.11-Full",
+      "version": "1.1.0-beta.12-Full",
       "versions": [
+        {
+          "version": "1.1.0-beta.12-Full",
+          "date": "2026-12-27T12:58:47Z",
+          "size": 101120527,
+          "downloadURL": "https://github.com/luqmanfadlli/NuvioMobile-Enhanced/releases/download/1.1.0-beta.12/nuvio-1.1.0-beta.12-enhanced-release.ipa",
+          "localizedDescription": "## 1.1.0-beta.12 release notes\r\n\r\n### Nuvio Enhanced\r\n\r\n- cbe4e0c37 feat(updater): download iOS updates in the app @luqmanfadlli  \r\n- [fix(logs): hide keys inside addon links (#558)](https://github.com/luqmanfadlli/NuvioMobile-Enhanced/pull/558) @lalith14  \r\n\r\n### Upstream (NuvioMedia/NuvioMobile)\r\n\r\n- d78165bae fix(autosync): align sparse subtitles to exact cue starts @tapframe  \r\n- 3e0e30186 fix(ios): use the shared cue search and rename the Usenet test @tapframe  \r\n- [Fix #3192: Keep the audio track when an ASS subtitle rebuilds the player (#3193)](https://github.com/NuvioMedia/NuvioMobile/pull/3193) @DAnaeto  \r\n- bb4099922 fix(addons): merge local edits with the latest server list @tapframe  \r\n- [fix(player): do not read any video file served at a playlist address whole (#3180)](https://github.com/NuvioMedia/NuvioMobile/pull/3180) @skoruppa  \r\n- [fix(profiles): say why the PIN could not be checked in the profile switcher (#3173)](https://github.com/NuvioMedia/NuvioMobile/pull/3173) @vinayworks666  \r\n- [Fix #3162: Look up skip times again after a failed request (#3171)](https://github.com/NuvioMedia/NuvioMobile/pull/3171) @DAnaeto  \r\n- [Keep the resume position when the source changes before playback starts (#3151)](https://github.com/NuvioMedia/NuvioMobile/pull/3151) @DAnaeto  \r\n- [Stop requesting a failed next page without end in folders and comments (#3152)](https://github.com/NuvioMedia/NuvioMobile/pull/3152) @DAnaeto  \r\n- [Accept add-on manifests with null behaviorHints (#3157)](https://github.com/NuvioMedia/NuvioMobile/pull/3157) @DAnaeto  \r\n- [fix(player): unlock the rotation after Android restarted the app (#3136)](https://github.com/NuvioMedia/NuvioMobile/pull/3136) @vinayworks666  \r\n- [fix(trakt): honor Retry-After on activity checks (#3101)](https://github.com/NuvioMedia/NuvioMobile/pull/3101) @Niklaus1911  \r\n- [feat(autosync): faster embedded subtitle sync, cut recovery, and audio sync resume fixes (#3026)](https://github.com/NuvioMedia/NuvioMobile/pull/3026) @DavidVamaiotu  \r\n- [feat(usenet): per-indexer search modes, filters, sort priority and result labels (#3044)](https://github.com/NuvioMedia/NuvioMobile/pull/3044) @kernexshadow  "
+        },
         {
           "version": "1.1.0-beta.11-Full",
           "date": "2026-12-26T01:04:40Z",
@@ -215,13 +222,6 @@
           "size": 69669767,
           "downloadURL": "https://github.com/luqmanfadlli/NuvioMobile-Enhanced/releases/download/0.5.7-beta/Nuvio-0.5.7-Enhanced.ipa",
           "localizedDescription": "- fix(buffer): make the java heap large @chrisk325\r\n- feat(player): make the movie recommendation card less intrusive @luqmanfadlli\r\n- feat(player): show buffered range on the seek bar @luqmanfadlli\r\n- fix(whats-new): show all releases on platforms without update channels @luqmanfadlli \r\n- feat: add in-app What's New release history @jeff25steve\r\n- fix(p2p): correct torrent cache path and usage @tapframe\r\n- fix player crash with exo native memory @chrisk325\r\n- feat(details): add letterbox zoom to hero trailer @tapframe\r\n- feat(mdblist): choose which lists appear in the library (#2171) @kernexshadow\r\n- fix(player): follow system brightness when touch gestures are off @tapframe\r\n- feat(player): feat custom buffer and exo native engine @chrisk325\r\n- feat(streams): match tv refresh spin in streams and player panels @tapframe\r\n- feat(player): add switch player and stream info actions @tapframe\r\n- feat(streams): spin refresh button until addons finish loading @tapframe\r\n- fix custom poster pattern URL validation and decoding (#2153) @skoruppa\r\n- feat(details): rework tablet hero actions layout @luqmanfadlli"
-        },
-        {
-          "version": "0.5.6-beta-Enhanced",
-          "date": "2026-10-03T01:19:21Z",
-          "size": 69320719,
-          "downloadURL": "https://github.com/luqmanfadlli/NuvioMobile-Enhanced/releases/download/0.5.6-beta/Nuvio-0.5.6-Enhanced.ipa",
-          "localizedDescription": "- fix(settings): restore missing isIos import in AppearanceSettingsPage @luqmanfadlli \r\n- feat(details): use desktop hero layout on tablets @tapframe\r\n- feat(settings): show restart prompt when layout direction changes @tapframe\r\n- fix(ios): declare supported localizations @tapframe\r\n- fix(player): auto-play next episode on end after dismissing prompt @tapframe\r\n- i18n(vi): update latest Vietnamese strings (#2146) @blueocean2308\r\n- Preload next episode sources (#2140) @skoruppa\r\n- Fix mising poster fallback in Catalog Screen (#2139) @skoruppa\r\n- fix(player): backport automatic skip notifications from Desktop (#2137) @Laskco\r\n- fix(player): make Android volume boost audible on Dolby audio @luqmanfadlli"
         }
       ]
     },
